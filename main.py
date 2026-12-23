@@ -1,0 +1,91 @@
+import random
+import time
+from pathlib import Path
+
+from instance import read_instances
+from iterated_greedy import iterated_greedy
+from makespan import makespan
+from neh import neh
+
+# (file, which instance in the file, time limit of one run in seconds)
+EXPERIMENTS = [
+    ("tai20_5.txt", 1, 3.0),
+    ("tai20_10.txt", 1, 6.0),
+    ("tai20_20.txt", 1, 12.0),
+]
+RUNS = 10
+SEED = 1  # the first run uses this seed, the next one SEED + 1, ...
+
+# Iterated Greedy parameters
+IG_D = 4  # number of jobs removed in the destruction step
+IG_T = 0.4  # temperature factor
+
+INSTANCE_DIR = Path(__file__).parent / "instances"
+
+
+# Every run_... function takes (p, time_limit) and returns
+# (best order, its makespan, the second at which it was found).
+
+
+def run_neh(p, time_limit):
+    # NEH stops by itself, so it does not need the time limit.
+    start = time.perf_counter()
+    order, value = neh(p)
+    return order, value, time.perf_counter() - start
+
+
+def run_iterated_greedy(p, time_limit):
+    times = [x for row in p for x in row]
+    temperature = IG_T * sum(times) / len(times) / 10
+    return iterated_greedy(p, IG_D, temperature, time_limit)
+
+
+# To add an algorithm, write its run_... function and add one line here.
+ALGORITHMS = [
+    ("NEH", run_neh),
+    ("IG", run_iterated_greedy),
+]
+
+
+def run_experiment(algorithm, p, time_limit):
+    """Run one algorithm RUNS times on one instance and return the table values."""
+    results = []  # one (makespan, time of finding it, total time) per run
+    for run in range(RUNS):
+        random.seed(SEED + run)
+        start = time.perf_counter()
+        order, value, best_time = algorithm(p, time_limit)
+        total_time = time.perf_counter() - start
+        # Do not trust the algorithm: check its answer.
+        if sorted(order) != list(range(len(p[0]))) or makespan(order, p) != value:
+            raise ValueError(f"{algorithm.__name__} returned a wrong result")
+        results.append((value, best_time, total_time))
+
+    best = min(value for value, _, _ in results)
+    average = sum(value for value, _, _ in results) / RUNS
+    # Fastest among the runs that reached the best makespan.
+    time_of_best = min(t for value, t, _ in results if value == best)
+    average_time = sum(total for _, _, total in results) / RUNS
+    return best, average, time_of_best, average_time
+
+
+def main():
+    print(
+        f"{'Instance':<14}{'Upper':>7}  {'Algorithm':<10}{'Best':>7}{'Average':>10}"
+        f"{'Best time(s)':>14}{'Avg time(s)':>13}"
+    )
+    for file_name, number, time_limit in EXPERIMENTS:
+        instance = read_instances(INSTANCE_DIR / file_name)[number - 1]
+        name = f"{file_name.removesuffix('.txt')} #{number}"
+        for label, algorithm in ALGORITHMS:
+            best, average, time_of_best, average_time = run_experiment(
+                algorithm, instance["p"], time_limit
+            )
+            print(
+                f"{name:<14}{instance['upper']:>7}  {label:<10}{best:>7}{average:>10.1f}"
+                f"{time_of_best:>14.3f}{average_time:>13.3f}",
+                flush=True,
+            )
+
+
+if __name__ == "__main__":
+    main()
