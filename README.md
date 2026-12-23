@@ -8,6 +8,7 @@ Python 3.12, no extra packages.
 
     python main.py              # 10 runs per instance, prints the result table
     python -m unittest          # tests
+    python compare_d.py         # how IG_D was chosen
 
 The instances, run times and parameters are at the top of `main.py`.
 

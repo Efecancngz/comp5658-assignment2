@@ -8,16 +8,19 @@ from makespan import makespan
 from neh import neh
 
 # (file, which instance in the file, time limit of one run in seconds)
+# The time limit is 0.03 * jobs * machines.
 EXPERIMENTS = [
     ("tai20_5.txt", 1, 3.0),
     ("tai20_10.txt", 1, 6.0),
     ("tai20_20.txt", 1, 12.0),
+    ("tai50_5.txt", 1, 7.5),
+    ("tai50_10.txt", 1, 15.0),
 ]
 RUNS = 10
 SEED = 1  # the first run uses this seed, the next one SEED + 1, ...
 
 # Iterated Greedy parameters
-IG_D = 4  # number of jobs removed in the destruction step
+IG_D = 6  # number of jobs removed in the destruction step (see compare_d.py)
 IG_T = 0.4  # temperature factor
 
 INSTANCE_DIR = Path(__file__).parent / "instances"
