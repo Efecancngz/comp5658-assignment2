@@ -1,7 +1,9 @@
 import random
+import sys
 import time
 from pathlib import Path
 
+from genetic_algorithm import genetic_algorithm
 from instance import read_instances
 from iterated_greedy import iterated_greedy
 from makespan import makespan
@@ -23,6 +25,13 @@ SEED = 1  # the first run uses this seed, the next one SEED + 1, ...
 IG_D = 6  # number of jobs removed in the destruction step (see compare_d.py)
 IG_T = 0.4  # temperature factor
 
+# Genetic algorithm parameters (the first four are the values of Reeves, 1995)
+GA_SIZE = 30  # number of orders in the population
+GA_MUTATION = 0.8  # first value of the mutation rate
+GA_DECAY = 0.99  # the mutation rate is multiplied by this after every child
+GA_THRESHOLD = 0.95  # best / average makespan above this resets the mutation rate
+GA_LS = 0.05  # probability of local search on a child (see compare_ls.py)
+
 INSTANCE_DIR = Path(__file__).parent / "instances"
 
 
@@ -43,10 +52,17 @@ def run_iterated_greedy(p, time_limit):
     return iterated_greedy(p, IG_D, temperature, time_limit)
 
 
+def run_genetic_algorithm(p, time_limit):
+    return genetic_algorithm(
+        p, GA_SIZE, GA_MUTATION, GA_DECAY, GA_THRESHOLD, GA_LS, time_limit
+    )
+
+
 # To add an algorithm, write its run_... function and add one line here.
 ALGORITHMS = [
     ("NEH", run_neh),
     ("IG", run_iterated_greedy),
+    ("GA", run_genetic_algorithm),
 ]
 
 
@@ -72,6 +88,8 @@ def run_experiment(algorithm, p, time_limit):
 
 
 def main():
+    # "python main.py" runs everything, "python main.py GA" only the GA.
+    labels = sys.argv[1:] or [label for label, _ in ALGORITHMS]
     print(
         f"{'Instance':<14}{'Upper':>7}  {'Algorithm':<10}{'Best':>7}{'Average':>10}"
         f"{'Best time(s)':>14}{'Avg time(s)':>13}"
@@ -80,6 +98,8 @@ def main():
         instance = read_instances(INSTANCE_DIR / file_name)[number - 1]
         name = f"{file_name.removesuffix('.txt')} #{number}"
         for label, algorithm in ALGORITHMS:
+            if label not in labels:
+                continue
             best, average, time_of_best, average_time = run_experiment(
                 algorithm, instance["p"], time_limit
             )

@@ -3,6 +3,7 @@ import random
 import unittest
 from pathlib import Path
 
+from genetic_algorithm import crossover, genetic_algorithm, shift_mutation
 from insertion import best_insertion
 from instance import read_instances
 from iterated_greedy import iterated_greedy
@@ -42,6 +43,33 @@ class RandomInstances(unittest.TestCase):
             self.assertEqual(sorted(order), list(range(6)))
             self.assertEqual(makespan(order, p), value)
             self.assertEqual(value, optimum)
+
+    def test_genetic_algorithm_finds_the_optimum(self):
+        for seed in range(5):
+            random.seed(seed)
+            p = [[random.randint(1, 99) for _ in range(6)] for _ in range(4)]
+            optimum = min(makespan(o, p) for o in itertools.permutations(range(6)))
+            order, value, _ = genetic_algorithm(p, 10, 0.8, 0.99, 0.95, 0.1, 0.2)
+            self.assertEqual(sorted(order), list(range(6)))
+            self.assertEqual(makespan(order, p), value)
+            self.assertEqual(value, optimum)
+
+
+class GeneticOperators(unittest.TestCase):
+    def test_crossover(self):
+        parent1, parent2 = [0, 1, 2, 3, 4], [4, 3, 2, 1, 0]
+        # One possible child for each cut: front of parent1, rest as in parent2.
+        children = [[0, 4, 3, 2, 1], [0, 1, 4, 3, 2], [0, 1, 2, 4, 3], [0, 1, 2, 3, 4]]
+        for seed in range(20):
+            random.seed(seed)
+            self.assertIn(crossover(parent1, parent2), children)
+
+    def test_mutation_keeps_every_job_and_its_input(self):
+        order = [3, 1, 0, 2]
+        for seed in range(20):
+            random.seed(seed)
+            self.assertEqual(sorted(shift_mutation(order)), [0, 1, 2, 3])
+        self.assertEqual(order, [3, 1, 0, 2])
 
 
 class Experiment(unittest.TestCase):
