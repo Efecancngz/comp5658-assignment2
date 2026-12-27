@@ -1,3 +1,4 @@
+import math
 import random
 import sys
 import time
@@ -90,6 +91,11 @@ def run_experiment(algorithm, p, time_limit):
 def main():
     # "python main.py" runs everything, "python main.py GA" only the GA.
     labels = sys.argv[1:] or [label for label, _ in ALGORITHMS]
+    # NEH stops by itself; the others use the whole time limit in every run.
+    timed = [label for label in labels if label != "NEH"]
+    seconds = len(timed) * RUNS * sum(limit for _, _, limit in EXPERIMENTS)
+    minutes = max(1, math.ceil(seconds / 60))
+    print(f"{RUNS} runs per instance, this takes up to {minutes} min.\n", flush=True)
     print(
         f"{'Instance':<14}{'Upper':>7}  {'Algorithm':<10}{'Best':>7}{'Average':>10}"
         f"{'Best time(s)':>14}{'Avg time(s)':>13}"

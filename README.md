@@ -5,13 +5,16 @@ genetic algorithm use the same insertion local search.
 
 ## Quick start
 
-Python 3.12, no extra packages.
+Python 3.12 or newer, no extra packages.
 
     python main.py              # 10 runs per instance, prints the result table
     python main.py GA           # the same, only for the genetic algorithm
     python -m unittest          # tests
     python compare_d.py         # how IG_D was chosen
     python compare_ls.py        # how GA_LS was chosen
+
+`python main.py` takes about 15 minutes, because Iterated Greedy and the genetic algorithm use their
+whole time limit in every run. Each row of the table is printed when it is ready.
 
 The instances, run times and parameters are at the top of `main.py`.
 
